@@ -1,205 +1,405 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Daily Deals Mart Admin</title>
+
 <style>
-body{font-family:Arial;background:#f3f4f6;margin:0;padding:20px}
-.box{background:white;padding:20px;border-radius:12px;
-max-width:600px;margin:20px auto}
-input,button{width:100%;padding:12px;margin:7px 0;
-box-sizing:border-box;border-radius:6px;border:1px solid #ccc}
-button{background:#111;color:white;border:0}
-.product{padding:12px;border-bottom:1px solid #ddd}
-.delete{background:#dc2626}
-.edit{background:#2563eb}
-h2{text-align:center}
+body{
+  font-family:Arial;
+  background:#f3f4f6;
+  margin:0;
+  padding:20px;
+}
+.box{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  max-width:600px;
+  margin:20px auto;
+}
+input,button{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  box-sizing:border-box;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+button{
+  background:#111;
+  color:white;
+  border:0;
+  font-size:16px;
+}
+.product{
+  background:white;
+  padding:15px;
+  margin:10px 0;
+  border-radius:10px;
+}
+.product img{
+  width:150px;
+  max-width:100%;
+  border-radius:8px;
+}
+.error{
+  color:red;
+}
 </style>
 </head>
+
 <body>
 
 <div class="box" id="login">
 <h2>Daily Deals Mart Admin</h2>
+
 <input id="email" type="email" placeholder="Admin Email">
 <input id="password" type="password" placeholder="Password">
+
 <button id="loginBtn">Login</button>
-<p id="error"></p>
+
+<p id="error" class="error"></p>
 </div>
 
+
 <div class="box" id="dashboard" hidden>
+
 <h2>Admin Dashboard</h2>
+
 <button id="logoutBtn">Logout</button>
 
 <h3>Add / Edit Product</h3>
+
 <input id="name" placeholder="Product Name">
 <input id="price" type="number" placeholder="Price">
 <input id="category" placeholder="Category">
-<input id="image" placeholder="Image URL">
+
+<label><b>Product Photo</b></label>
+<input id="imageFile" type="file" accept="image/*">
+
+<img id="preview"
+style="max-width:200px;display:none;margin:10px 0;border-radius:8px;">
+
 <input id="description" placeholder="Description">
 
-<button id="saveBtn">Save Product</button>
+<button id="saveBtn">Upload & Save Product</button>
 <button id="cancelBtn">Cancel Edit</button>
 
 <h3>All Products</h3>
 <div id="products">Loading...</div>
+
 </div>
 
+
 <script type="module">
-import {initializeApp}
+
+import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
-getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-getFirestore, collection, addDoc, getDocs,
-updateDoc, deleteDoc, doc, onSnapshot
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  getFirestore,
+  collection,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  onSnapshot
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+import {
+  getStorage,
+  ref,
+  uploadBytes,
+  getDownloadURL
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+
 
 const firebaseConfig = {
-apiKey: "AIzaSyDo_WArp9Fi5XOIF6z-OTIwUIzquPyz7Tk",
-authDomain: "daily-deals-mart-77972.firebaseapp.com",
-projectId: "daily-deals-mart-77972",
-storageBucket: "daily-deals-mart-77972.firebasestorage.app",
-messagingSenderId: "104932624274",
-appId: "1:104932624274:web:9968f04f18ffdad608a34b"
+  apiKey: "AIzaSyDoWqF9p5IXQLEb7UMLUqzqvZTk",
+  authDomain: "daily-deals-mart-77972.firebaseapp.com",
+  projectId: "daily-deals-mart-77972",
+  storageBucket: "daily-deals-mart-77972.firebasestorage.app",
+  messagingSenderId: "104932624274",
+  appId: "1:104932624274:web:9968104f11fdd6d8d834b6"
 };
 
 const app = initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 
-// अपना Admin Email यहाँ डालें
 const ADMIN_EMAIL = "singhvirendrapal06@gmail.com";
 
 let editId = null;
-let unsubscribe = null;
 
 const $ = id => document.getElementById(id);
 
+
+/* LOGIN */
+
 $("loginBtn").onclick = async () => {
-try {
-await signInWithEmailAndPassword(
-auth, $("email").value.trim(), $("password").value
-);
-$("error").textContent = "";
-} catch(e) {
-$("error").textContent = e.message;
-}
+
+  try {
+
+    await signInWithEmailAndPassword(
+      auth,
+      $("email").value.trim(),
+      $("password").value
+    );
+
+    $("error").textContent = "";
+
+  } catch(e) {
+
+    $("error").textContent = e.message;
+
+  }
+
 };
 
+
+/* AUTH */
+
 onAuthStateChanged(auth, user => {
-if(user && user.email === ADMIN_EMAIL) {
-$("login").hidden = true;
-$("dashboard").hidden = false;
-loadProducts();
-} else {
-if(user) signOut(auth);
-$("login").hidden = false;
-$("dashboard").hidden = true;
-if(unsubscribe) unsubscribe();
-}
+
+  if(user && user.email === ADMIN_EMAIL){
+
+    $("login").hidden = true;
+    $("dashboard").hidden = false;
+
+    loadProducts();
+
+  }else{
+
+    $("login").hidden = false;
+    $("dashboard").hidden = true;
+
+  }
+
 });
+
+
+/* LOGOUT */
 
 $("logoutBtn").onclick = () => signOut(auth);
 
+
+/* IMAGE PREVIEW */
+
+$("imageFile").onchange = () => {
+
+  const file = $("imageFile").files[0];
+
+  if(!file) return;
+
+  $("preview").src = URL.createObjectURL(file);
+  $("preview").style.display = "block";
+
+};
+
+
+/* LOAD PRODUCTS */
+
 function loadProducts(){
-unsubscribe = onSnapshot(collection(db,"products"), snapshot => {
-$("products").innerHTML = "";
 
-snapshot.forEach(item => {
-const p = item.data();
-const div = document.createElement("div");
-div.className = "product";
+  onSnapshot(
+    collection(db,"products"),
+    snapshot => {
 
-const title = document.createElement("b");
-title.textContent = p.name || "";
-div.append(title);
+      $("products").innerHTML = "";
 
-const details = document.createElement("p");
-details.textContent = "₹" + (p.price ?? 0) + " | " + (p.category || "");
-div.append(details);
+      snapshot.forEach(item => {
 
-const edit = document.createElement("button");
-edit.className = "edit";
-edit.textContent = "Edit";
-edit.onclick = () => {
-editId = item.id;
-$("name").value = p.name || "";
-$("price").value = p.price ?? "";
-$("category").value = p.category || "";
-$("image").value = p.image || "";
-$("description").value = p.description || "";
-};
-div.append(edit);
+        const p = item.data();
 
-const del = document.createElement("button");
-del.className = "delete";
-del.textContent = "Delete";
-del.onclick = async () => {
-if(confirm("Delete this product?")){
-await deleteDoc(doc(db,"products",item.id));
+        const div = document.createElement("div");
+
+        div.className = "product";
+
+        div.innerHTML = `
+          <img src="${p.image || ""}">
+          <h3>${p.name || ""}</h3>
+          <p>₹${p.price || ""}</p>
+          <p>${p.category || ""}</p>
+          <p>${p.description || ""}</p>
+
+          <button class="editBtn">Edit</button>
+          <button class="deleteBtn">Delete</button>
+        `;
+
+        div.querySelector(".editBtn").onclick = () => {
+
+          editId = item.id;
+
+          $("name").value = p.name || "";
+          $("price").value = p.price || "";
+          $("category").value = p.category || "";
+          $("description").value = p.description || "";
+
+          $("preview").src = p.image || "";
+          $("preview").style.display =
+            p.image ? "block" : "none";
+
+        };
+
+
+        div.querySelector(".deleteBtn").onclick =
+          async () => {
+
+            if(confirm("Delete this product?")){
+
+              await deleteDoc(
+                doc(db,"products",item.id)
+              );
+
+            }
+
+          };
+
+        $("products").appendChild(div);
+
+      });
+
+    }
+  );
+
 }
-};
-div.append(del);
 
-$("products").append(div);
-});
-}, error => {
-$("products").textContent = error.message;
-});
-}
+
+/* SAVE PRODUCT */
 
 $("saveBtn").onclick = async () => {
-const user = auth.currentUser;
-if(!user || user.email !== ADMIN_EMAIL) return;
 
-const name = $("name").value.trim();
-const price = Number($("price").value);
+  const user = auth.currentUser;
 
-if(!name || $("price").value === "" ||
-!Number.isFinite(price) || price < 0){
-alert("Enter valid product name and price");
-return;
-}
+  if(!user || user.email !== ADMIN_EMAIL){
 
-const product = {
-name,
-price,
-category: $("category").value.trim(),
-image: $("image").value.trim(),
-description: $("description").value.trim()
+    alert("Admin login required");
+    return;
+
+  }
+
+  const name = $("name").value.trim();
+  const price = Number($("price").value);
+  const category = $("category").value.trim();
+  const description = $("description").value.trim();
+
+  if(!name || !price){
+
+    alert("Enter product name and price");
+    return;
+
+  }
+
+
+  try {
+
+    let imageUrl = $("preview").src || "";
+
+    const file = $("imageFile").files[0];
+
+    /* Upload new photo */
+
+    if(file){
+
+      const fileName =
+        "products/" +
+        Date.now() +
+        "_" +
+        file.name;
+
+      const storageRef =
+        ref(storage,fileName);
+
+      await uploadBytes(storageRef,file);
+
+      imageUrl =
+        await getDownloadURL(storageRef);
+
+    }
+
+
+    const product = {
+
+      name,
+      price,
+      category,
+      image: imageUrl,
+      description
+
+    };
+
+
+    if(editId){
+
+      await updateDoc(
+        doc(db,"products",editId),
+        product
+      );
+
+    editId = null;
+
+    }else{
+
+      await addDoc(
+        collection(db,"products"),
+        product
+      );
+
+    }
+
+
+    clearForm();
+
+    alert("Product Saved Successfully!");
+
+
+  }catch(e){
+
+    alert(e.message);
+
+  }
+
 };
 
-try {
-if(editId){
-await updateDoc(doc(db,"products",editId),product);
-editId = null;
-} else {
-await addDoc(collection(db,"products"),product);
-}
-clearForm();
-alert("Product Saved Successfully!");
-} catch(e) {
-alert(e.message);
-}
-};
+
+/* CLEAR */
 
 function clearForm(){
-["name","price","category","image","description"]
-.forEach(id => $(id).value = "");
-editId = null;
+
+  $("name").value = "";
+  $("price").value = "";
+  $("category").value = "";
+  $("description").value = "";
+  $("imageFile").value = "";
+
+  $("preview").style.display = "none";
+  $("preview").src = "";
+
+  editId = null;
+
 }
+
 
 $("cancelBtn").onclick = clearForm;
 
 </script>
+
 </body>
-  </html>
-  
+</html>
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
