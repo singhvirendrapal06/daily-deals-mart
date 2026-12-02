@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daily Deals Mart Admin</title>
-
-<style>
+<title>Daily Deals Mart Admin</title><style>
 body{
   font-family:Arial;
   background:#f3f4f6;
@@ -47,97 +44,58 @@ button{
 .error{
   color:red;
 }
-</style>
-</head>
+</style></head><body><div class="box" id="login"><h2>Daily Deals Mart Admin</h2><input id="email" type="email" placeholder="Admin Email"><input id="password" type="password" placeholder="Password"><button id="loginBtn">Login</button>
 
-<body>
+<p id="error" class="error"></p></div><div class="box" id="dashboard" hidden><h2>Admin Dashboard</h2><button id="logoutBtn">Logout</button>
 
-<div class="box" id="login">
-<h2>Daily Deals Mart Admin</h2>
-
-<input id="email" type="email" placeholder="Admin Email">
-<input id="password" type="password" placeholder="Password">
-
-<button id="loginBtn">Login</button>
-
-<p id="error" class="error"></p>
-</div>
-
-
-<div class="box" id="dashboard" hidden>
-
-<h2>Admin Dashboard</h2>
-
-<button id="logoutBtn">Logout</button>
-
-<h3>Add / Edit Product</h3>
-
-<input id="name" placeholder="Product Name">
-<input id="price" type="number" placeholder="Price">
-<input id="category" placeholder="Category">
-
-<label><b>Product Photo</b></label>
-<input id="imageFile" type="file" accept="image/*">
-
-<img id="preview"
+<h3>Add / Edit Product</h3><input id="name" placeholder="Product Name"><input id="price" type="number" placeholder="Price"><input id="category" placeholder="Category"><input id="imageUrl" placeholder="Product Image URL"><img id="preview"
 style="max-width:200px;display:none;margin:10px 0;border-radius:8px;">
 
-<input id="description" placeholder="Description">
-
-<button id="saveBtn">Upload & Save Product</button>
-<button id="cancelBtn">Cancel Edit</button>
-
-<h3>All Products</h3>
-<div id="products">Loading...</div>
-
-</div>
-
-
-<script type="module">
+<input id="description" placeholder="Description"><button id="saveBtn">
+Save Product
+</button><button id="cancelBtn">
+Cancel Edit
+</button><h3>All Products</h3><div id="products">
+Loading...
+</div></div><script type="module">
 
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
 }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-  getFirestore,
-  collection,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  onSnapshot
+getFirestore,
+collection,
+addDoc,
+updateDoc,
+deleteDoc,
+doc,
+onSnapshot
 }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-import {
-  getStorage,
-  ref,
-  uploadBytes,
-  getDownloadURL
-}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+
 const firebaseConfig = {
-  apiKey: "AIzaSyDo_WArp9Fi5XOIF6z-OTIwUIzquPyz7Tk",
-  authDomain: "daily-deals-mart-77972.firebaseapp.com",
-  projectId: "daily-deals-mart-77972",
-  storageBucket: "daily-deals-mart-77972.firebasestorage.app",
-  messagingSenderId: "104932624274",
-  appId: "1:104932624274:web:3fa88bf3d5f9cc5408a34b"
+apiKey: "AIzaSyDo_WArp9Fi5XOIF6z-OTIwUIzquPyz7Tk",
+authDomain: "daily-deals-mart-77972.firebaseapp.com",
+projectId: "daily-deals-mart-77972",
+messagingSenderId: "104932624274",
+appId: "1:104932624274:web:3fa88bf3d5f9cc5408a34b"
 };
+
 
 const app = initializeApp(firebaseConfig);
 
 const auth = getAuth(app);
+
 const db = getFirestore(app);
-const storage = getStorage(app);
 
 const ADMIN_EMAIL = "singhvirendrapal06@gmail.com";
 
@@ -150,42 +108,44 @@ const $ = id => document.getElementById(id);
 
 $("loginBtn").onclick = async () => {
 
-  try {
+try{
 
-    await signInWithEmailAndPassword(
-      auth,
-      $("email").value.trim(),
-      $("password").value
-    );
+await signInWithEmailAndPassword(
+auth,
+$("email").value.trim(),
+$("password").value
+);
 
-    $("error").textContent = "";
+$("error").textContent = "";
 
-  } catch(e) {
+}catch(e){
 
-    $("error").textContent = e.message;
+$("error").textContent = e.message;
 
-  }
+}
 
 };
 
 
 /* AUTH */
 
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth,user => {
 
-  if(user && user.email === ADMIN_EMAIL){
+if(user && user.email === ADMIN_EMAIL){
 
-    $("login").hidden = true;
-    $("dashboard").hidden = false;
+$("login").hidden = true;
 
-    loadProducts();
+$("dashboard").hidden = false;
 
-  }else{
+loadProducts();
 
-    $("login").hidden = false;
-    $("dashboard").hidden = true;
+}else{
 
-  }
+$("login").hidden = false;
+
+$("dashboard").hidden = true;
+
+}
 
 });
 
@@ -197,14 +157,21 @@ $("logoutBtn").onclick = () => signOut(auth);
 
 /* IMAGE PREVIEW */
 
-$("imageFile").onchange = () => {
+$("imageUrl").oninput = () => {
 
-  const file = $("imageFile").files[0];
+const url = $("imageUrl").value.trim();
 
-  if(!file) return;
+if(url){
 
-  $("preview").src = URL.createObjectURL(file);
-  $("preview").style.display = "block";
+$("preview").src = url;
+
+$("preview").style.display = "block";
+
+}else{
+
+$("preview").style.display = "none";
+
+}
 
 };
 
@@ -213,66 +180,86 @@ $("imageFile").onchange = () => {
 
 function loadProducts(){
 
-  onSnapshot(
-    collection(db,"products"),
-    snapshot => {
+onSnapshot(
+collection(db,"products"),
+snapshot => {
 
-      $("products").innerHTML = "";
+$("products").innerHTML = "";
 
-      snapshot.forEach(item => {
+snapshot.forEach(item => {
 
-        const p = item.data();
+const p = item.data();
 
-        const div = document.createElement("div");
+const div = document.createElement("div");
 
-        div.className = "product";
+div.className = "product";
 
-        div.innerHTML = `
-          <img src="${p.image || ""}">
-          <h3>${p.name || ""}</h3>
-          <p>₹${p.price || ""}</p>
-          <p>${p.category || ""}</p>
-          <p>${p.description || ""}</p>
+div.innerHTML = `
 
-          <button class="editBtn">Edit</button>
-          <button class="deleteBtn">Delete</button>
-        `;
+${p.image ? `<img src="${p.image}">` : ""}
 
-        div.querySelector(".editBtn").onclick = () => {
+<h3>${p.name || ""}</h3>
 
-          editId = item.id;
+<p>₹${p.price || ""}</p>
 
-          $("name").value = p.name || "";
-          $("price").value = p.price || "";
-          $("category").value = p.category || "";
-          $("description").value = p.description || "";
+<p>${p.category || ""}</p>
 
-          $("preview").src = p.image || "";
-          $("preview").style.display =
-            p.image ? "block" : "none";
+<p>${p.description || ""}</p>
 
-        };
+<button class="editBtn">Edit</button>
+
+<button class="deleteBtn">Delete</button>
+
+`;
 
 
-        div.querySelector(".deleteBtn").onclick =
-          async () => {
+div.querySelector(".editBtn").onclick = () => {
 
-            if(confirm("Delete this product?")){
+editId = item.id;
 
-              await deleteDoc(
-                doc(db,"products",item.id)
-              );
+$("name").value = p.name || "";
 
-            }
+$("price").value = p.price || "";
 
-          };
+$("category").value = p.category || "";
 
-        $("products").appendChild(div);
+$("imageUrl").value = p.image || "";
 
-      });
+$("description").value = p.description || "";
 
-    }
-  );
+if(p.image){
+
+$("preview").src = p.image;
+
+$("preview").style.display = "block";
+
+}else{
+
+$("preview").style.display = "none";
+
+}
+
+};
+
+
+div.querySelector(".deleteBtn").onclick = async () => {
+
+if(confirm("Delete this product?")){
+
+await deleteDoc(
+doc(db,"products",item.id)
+);
+
+}
+
+};
+
+$("products").appendChild(div);
+
+});
+
+}
+);
 
 }
 
@@ -281,95 +268,76 @@ function loadProducts(){
 
 $("saveBtn").onclick = async () => {
 
-  const user = auth.currentUser;
+const user = auth.currentUser;
 
-  if(!user || user.email !== ADMIN_EMAIL){
+if(!user || user.email !== ADMIN_EMAIL){
 
-    alert("Admin login required");
-    return;
+alert("Admin login required");
 
-  }
+return;
 
-  const name = $("name").value.trim();
-  const price = Number($("price").value);
-  const category = $("category").value.trim();
-  const description = $("description").value.trim();
+}
 
-  if(!name || !price){
+const name = $("name").value.trim();
 
-    alert("Enter product name and price");
-    return;
+const price = Number($("price").value);
 
-  }
+const category = $("category").value.trim();
 
+const image = $("imageUrl").value.trim();
 
-  try {
-
-    let imageUrl = $("preview").src || "";
-
-    const file = $("imageFile").files[0];
-
-    /* Upload new photo */
-
-    if(file){
-
-      const fileName =
-        "products/" +
-        Date.now() +
-        "_" +
-        file.name;
-
-      const storageRef =
-        ref(storage,fileName);
-
-      await uploadBytes(storageRef,file);
-
-      imageUrl =
-        await getDownloadURL(storageRef);
-
-    }
+const description = $("description").value.trim();
 
 
-    const product = {
+if(!name || !price){
 
-      name,
-      price,
-      category,
-      image: imageUrl,
-      description
+alert("Enter product name and price");
 
-    };
+return;
+
+}
 
 
-    if(editId){
+try{
 
-      await updateDoc(
-        doc(db,"products",editId),
-        product
-      );
+const product = {
 
-    editId = null;
+name,
+price,
+category,
+image,
+description
 
-    }else{
-
-      await addDoc(
-        collection(db,"products"),
-        product
-      );
-
-    }
+};
 
 
-    clearForm();
+if(editId){
 
-    alert("Product Saved Successfully!");
+await updateDoc(
+doc(db,"products",editId),
+product
+);
+
+}else{
+
+await addDoc(
+collection(db,"products"),
+product
+);
+
+}
 
 
-  }catch(e){
+clearForm();
 
-    alert(e.message);
+alert("Product Saved Successfully!");
 
-  }
+
+}catch(e){
+
+alert("Error: " + e.message);
+
+}
 
 };
 
@@ -378,23 +346,26 @@ $("saveBtn").onclick = async () => {
 
 function clearForm(){
 
-  $("name").value = "";
-  $("price").value = "";
-  $("category").value = "";
-  $("description").value = "";
-  $("imageFile").value = "";
+$("name").value = "";
 
-  $("preview").style.display = "none";
-  $("preview").src = "";
+$("price").value = "";
 
-  editId = null;
+$("category").value = "";
+
+$("imageUrl").value = "";
+
+$("description").value = "";
+
+$("preview").style.display = "none";
+
+$("preview").src = "";
+
+editId = null;
 
 }
 
 
 $("cancelBtn").onclick = clearForm;
 
-</script>
-
-</body>
+</script></body>
 </html>
